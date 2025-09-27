@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        <div style="display:flex;justify-content:center;align-items:center;min-height:100vh;background:#f5f7fa;">
+            <form id="patientForm" style="background:#fff;padding:2rem 2.5rem;border-radius:1rem;box-shadow:0 4px 24px rgba(0,0,0,0.08);width:100%;max-width:420px;">
+                <h2 style="text-align:center;margin-bottom:1.5rem;color:#2d3748;">Datos del Paciente</h2>
+                <div style="display:grid;gap:1rem;">
+                    <input name="firts_name" type="text" placeholder="Nombre" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="last_name" type="text" placeholder="Apellido" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="identification_number" type="text" placeholder="Número de identificación" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="pregnancies" type="number" placeholder="Embarazos" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="glucose" type="number" placeholder="Glucosa" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="blood_pressure" type="number" placeholder="Presión sanguínea" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="skin_thickness" type="number" placeholder="Grosor de piel" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="insulin" type="number" placeholder="Insulina" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="bmi" type="number" step="0.01" placeholder="IMC" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="diabetes_pedigree_function" type="number" step="0.001" placeholder="Función de Pedigrí de Diabetes" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                    <input name="age" type="number" placeholder="Edad" min="0" required style="padding:0.7rem;border-radius:0.5rem;border:1px solid #cbd5e1;outline:none;">
+                </div>
+                <button type="submit" style="margin-top:1.5rem;width:100%;padding:0.8rem;background:#4f46e5;color:#fff;font-weight:600;border:none;border-radius:0.5rem;font-size:1.1rem;cursor:pointer;transition:background 0.2s;">Prediccion</button>
+                <div id="predictionResult" style="margin-top:1.5rem;text-align:center;font-size:1.1rem;"></div>
+            </form>
+        </div>
+        <script>
+            document.getElementById('patientForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const form = e.target;
+                const data = {
+                    firts_name: form.firts_name.value,
+                    last_name: form.last_name.value,
+                    identification_number: form.identification_number.value,
+                    pregnancies: parseInt(form.pregnancies.value),
+                    glucose: parseInt(form.glucose.value),
+                    blood_pressure: parseInt(form.blood_pressure.value),
+                    skin_thickness: parseInt(form.skin_thickness.value),
+                    insulin: parseInt(form.insulin.value),
+                    bmi: parseFloat(form.bmi.value),
+                    diabetes_pedigree_function: parseFloat(form.diabetes_pedigree_function.value),
+                    age: parseInt(form.age.value)
+                };
+                try {
+                    const res = await fetch('https://estebanmp.onrender.com/predict', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await res.json();
+                    document.getElementById('predictionResult').innerHTML = `<b>Predicción:</b> ${result.prediction}`;
+                } catch (err) {
+                    document.getElementById('predictionResult').innerHTML = '<span style="color:red;">Error al obtener la predicción.</span>';
+                }
+            });
+        </script>
+</body>
+</html>
